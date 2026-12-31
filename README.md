@@ -98,6 +98,40 @@ The COPR project's build targets mirror
 in `.github/workflows/release.yml` (`copr-chroots`) and enforced on every
 release.
 
+### Nix
+
+The repo is a flake for `x86_64-linux` and `aarch64-linux`. Build the module with:
+
+```bash
+nix build github:MasonRhodesDev/waybar-workspace-buttons
+```
+
+To install it, add the flake as an input and apply its overlay:
+
+```nix
+{
+  inputs.waybar-workspace-buttons.url = "github:MasonRhodesDev/waybar-workspace-buttons";
+}
+```
+
+```nix
+nixpkgs.overlays = [ inputs.waybar-workspace-buttons.overlays.default ];
+```
+
+Then set `module_path` in the Waybar config to
+`${pkgs.waybar-workspace-buttons}/lib/waybar/workspace_buttons.so`.
+
+The package is also available without the overlay, as
+`inputs.waybar-workspace-buttons.packages.${system}.default`. The overlay is
+the better choice. Waybar loads the module into its own process, so both
+should be built from the same nixpkgs.
+
+The package includes `jq`. It does not include `hyprctl`, which must match the
+running Hyprland and must be on Waybar's `PATH`.
+
+`nix develop` opens a shell with the build tools. `nix flake check` builds the
+package.
+
 ### From source
 
 Requires: `meson`, `ninja`, `gtk3-devel`, `gtk-layer-shell-devel`, `wayland-devel`, `wayland-protocols-devel`
